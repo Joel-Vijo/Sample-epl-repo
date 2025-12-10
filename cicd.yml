@@ -1,0 +1,86 @@
+buildpack:
+  name: python
+
+environment:
+  EMAIL_NOTIFICATION: Sampleemail@email.com
+  RELEASE_NUMBER: 2025.12.0.BRANCH_NAME
+  SNAPSHOT_BUILD: true
+  CX_ASYNCHRONOUS: true
+  LOG_LEVEL: DEBUG
+  RTF_INSTANCE: Sample
+
+pipelines:
+  snapshot:
+    stages:
+      - name: Build
+        disable: false
+      - name: Inspect
+        disable: false
+      - name: Publish
+        disable: false
+  relese:
+    stage:
+      - name: Build
+        disable: false
+      - name: Inspect
+        disable: false
+      - name: Publish
+        disable: false
+      - name: SCM Tag
+        disable: true
+      - name: DEVDeploy
+        disable: true
+      - name: QADeploy
+        disable: true
+      - name: PERFDeploy
+        disable: true
+      - name: PRODDeploy
+        disable: true
+      - name: Scan
+        parallel:
+          - name: Checkmarx Scan
+            disable: false
+          - name: Blackduck Scan
+            disable: false
+    
+appListProperties:
+  enablePCCA: true
+  pythonVersion: PYTHON3_HOME
+  codeReviewSubAppID: app_name
+  skipTest: false
+  zipOnly: false
+  build:
+    includePatterns:
+      - ".xyz"
+      - ".abc"
+
+  test:
+    params: " pytest .."
+    breakOnException: true
+    breakonFailure: true
+
+  Checkmarx:
+    enablescan: true
+    breakonFailure: true
+    threadfixUpload: true
+
+  codesign:
+    artifactsToSign: "*.xyz,*.abc"
+
+  components:
+    name: SAMPLE_APP
+    includePatterns:
+      - "sample*"
+    groupId: sampleId
+    artifactId: sampleId
+
+  deploy:
+    uDeploy:
+      ucdinstancd: ucd1
+      ucdApplicationName: SAMPLE_APP
+      ucdDeploymentProcess: SAMPLE_PROCESS
+    dev:
+      autoEntryApproval: true
+      autoExitApproval: true
+      environments:
+        -name: DEV
